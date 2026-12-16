@@ -10,7 +10,7 @@ import math
 import os
 from pathlib import Path
 
-import fitz  # PyMuPDF
+import pymupdf as fitz
 import numpy as np
 from PIL import Image
 

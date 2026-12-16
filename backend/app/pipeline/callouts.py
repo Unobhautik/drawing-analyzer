@@ -65,7 +65,8 @@ def classify(text: str) -> dict | None:
     if m:
         return {"kind": "hole", "count": int(m.group(1)), "nominal": _f(m.group(3)), "prefix": "Ø"}
     m = RE_THREAD.match(t)
-    if m and (m.group(4) or "").strip() in ("", "THRU", "TAP", "-6H", "6H"):
+    tail = re.sub(r"[\s-]", "", m.group(4) or "").upper() if m else ""
+    if m and (tail in ("", "THRU", "TAP") or re.fullmatch(r"\d[GHgh](THRU)?", tail)):
         return {"kind": "thread", "count": int(m.group(1)) if m.group(1) else None,
                 "nominal": _f(m.group(2)), "prefix": "M"}
     m = RE_DIM.match(t)
