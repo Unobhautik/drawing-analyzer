@@ -1,0 +1,15 @@
+fastapi==0.168.1
+uvicorn[standard]==0.54.0
+python-multipart==0.0.32
+sqlalchemy==2.1.10
+psycopg[binary]==3.3.10
+httpx==0.29.0
+numpy==2.5.3
+pillow==13.0.0.post1
+opencv-python-headless==5.1.0.95
+pymupdf==2.2
+ezdxf==1.4.5
+rapidfuzz==3.14.7
+scipy==1.18.1
+rapidocr-onnxruntime==1.2.3
+onnxruntime==1.29.0
