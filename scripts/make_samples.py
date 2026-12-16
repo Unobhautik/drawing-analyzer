@@ -3,7 +3,8 @@ Builds the sample test pack used by the accuracy tests.
 
 The drawings are generated from small specs below, so the ground truth is
 exact: every title block value, BOM row and callout we expect the pipeline to
-find is written straight into ground_truth.json next to the drawing.
+find is written to <name>.truth.json next to the drawing, and the changes
+between Rev A and Rev B go into expected_changes.json.
 
 Outputs (in samples/):
   bracket/      Rev A + Rev B as vector PDF and DXF

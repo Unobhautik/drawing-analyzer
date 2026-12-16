@@ -253,12 +253,6 @@ def _table_masks(sheet: Sheet, pad_mm=1.0) -> list[tuple]:
             for t in sheet.tables if t.kind in ("title_block", "bom")]
 
 
-def _text_masks(doc: DocResult, sheet: Sheet, pad_mm=1.0) -> list[tuple]:
-    k = sheet.mm_per_unit
-    return [(w.bbox[0] * k - pad_mm, w.bbox[1] * k - pad_mm, w.bbox[2] * k + pad_mm, w.bbox[3] * k + pad_mm)
-            for w in sheet.words]
-
-
 def _primitives(sheet: Sheet) -> list[tuple[str, tuple, tuple]]:
     """(kind, feature vector in mm, bbox in mm). Segments get a canonical
     endpoint order so A->B and B->A compare equal."""
@@ -284,8 +278,8 @@ def _primitives(sheet: Sheet) -> list[tuple[str, tuple, tuple]]:
 
 
 def _estimate_shift(pa, pb) -> tuple[float, float]:
-    """Translation that best maps A onto B, by voting over circle centres and
-    segment midpoints. Most revisions keep the views where they were, so this
+    """Translation that best maps A onto B, by voting over pairs of circle
+    centres with the same radius. Most revisions keep the views where they were, so this
     is usually (0, 0), but a re-exported drawing can be offset."""
     votes: dict[tuple, int] = {}
     ca = [f for k, f, _ in pa if k == "circle"]
