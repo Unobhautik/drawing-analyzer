@@ -10,3 +10,5 @@ frontend/.next/
 frontend/out/
 *.log
 .DS_Store
+next-env.d.ts
+*.tsbuildinfo
