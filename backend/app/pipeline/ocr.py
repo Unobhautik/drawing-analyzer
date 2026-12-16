@@ -98,9 +98,9 @@ def ocr_image(img: np.ndarray, scale: float = 1.0, offset=(0.0, 0.0), min_conf: 
         if score < min_conf or not text.strip():
             continue
         xs, ys = pts[:, 0], pts[:, 1]
-        bbox = (ox + xs.min() / scale, oy + ys.min() / scale, ox + xs.max() / scale, oy + ys.max() / scale)
-        words.append(Word(text=clean_text(text), bbox=bbox, angle=0, conf=score, method="ocr",
-                          size=(ys.max() - ys.min()) / scale))
+        bbox = tuple(float(v) for v in (ox + xs.min() / scale, oy + ys.min() / scale, ox + xs.max() / scale, oy + ys.max() / scale))
+        words.append(Word(text=clean_text(text), bbox=bbox, angle=0, conf=float(score), method="ocr",
+                          size=float(ys.max() - ys.min()) / scale))
 
     if rotated_pass:
         # rotate 90 deg clockwise so text that reads bottom to top becomes horizontal
@@ -115,9 +115,9 @@ def ocr_image(img: np.ndarray, scale: float = 1.0, offset=(0.0, 0.0), min_conf: 
             bw, bh = xs.max() - xs.min(), ys.max() - ys.min()
             if bh < bw * 1.05:
                 continue  # horizontal text already handled by the first pass
-            bbox = (ox + xs.min() / scale, oy + ys.min() / scale, ox + xs.max() / scale, oy + ys.max() / scale)
-            words.append(Word(text=clean_text(text), bbox=bbox, angle=90, conf=score, method="ocr",
-                              size=bw / scale))
+            bbox = tuple(float(v) for v in (ox + xs.min() / scale, oy + ys.min() / scale, ox + xs.max() / scale, oy + ys.max() / scale))
+            words.append(Word(text=clean_text(text), bbox=bbox, angle=90, conf=float(score), method="ocr",
+                              size=float(bw) / scale))
     return _dedupe(words)
 
 

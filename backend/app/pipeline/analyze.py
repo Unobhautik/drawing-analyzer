@@ -231,7 +231,7 @@ def sheet_from_dict(d: dict) -> Sheet:
     for t in d.get("tables", []):
         cells = [Cell(bbox=tuple(c["bbox"]), words=[Word(**{**w, "bbox": tuple(w["bbox"])}) for w in c["words"]])
                  for c in t["cells"]]
-        tables.append(Table(bbox=tuple(t["bbox"]), cells=cells, kind=t["kind"]))
+        tables.append(Table(bbox=tuple(t["bbox"]), cells=cells, kind=t["kind"], row_tol=t.get("row_tol", 2.0)))
     words = [Word(**{**w, "bbox": tuple(w["bbox"])}) for w in d.get("words", [])]
     return Sheet(index=d["index"], kind=d["kind"], width=d["width"], height=d["height"], units=d["units"],
                  mm_per_unit=d["mm_per_unit"], words=words, segments=[tuple(s) for s in d.get("segments", [])],
@@ -240,7 +240,7 @@ def sheet_from_dict(d: dict) -> Sheet:
 
 
 def save_sheet(sh: Sheet, path: Path):
-    path.write_text(json.dumps(sheet_to_dict(sh)))
+    path.write_text(json.dumps(sheet_to_dict(sh), default=to_jsonable))
 
 
 def read_sheet(path: Path) -> Sheet:
