@@ -40,3 +40,17 @@ def test_checkpoint_round_trip(samples, tmp_path):
     # row tolerance is in sheet units and has to survive, scans use pixels
     assert all(t.row_tol == o.row_tol for t, o in zip(back.tables, sh.tables))
     assert sheet_from_dict(sheet_to_dict(sh)).mm_per_unit == sh.mm_per_unit
+
+
+def test_ocr_punctuation_in_part_number_is_not_a_change():
+    from app.pipeline.diff import _ocr_noise
+    from app.pipeline.types import BomRow
+
+    def row(pn, method):
+        return BomRow(item="2", part_number=pn, description=None, qty=6, material=None, parent_item=None,
+                      sheet=0, bbox=(0, 0, 1, 1), cells={}, method=method, confidence=0.9)
+
+    assert _ocr_noise(row("ST-M1.6x90", "ocr"), row("ST-M16x90", "ocr"), "ST-M1.6x90", "ST-M16x90")
+    # vector text is exact, so the same difference there is real
+    assert not _ocr_noise(row("ST-M1.6x90", "vector"), row("ST-M16x90", "vector"), "ST-M1.6x90", "ST-M16x90")
+    assert not _ocr_noise(row("ST-M12x90", "ocr"), row("ST-M16x90", "ocr"), "ST-M12x90", "ST-M16x90")

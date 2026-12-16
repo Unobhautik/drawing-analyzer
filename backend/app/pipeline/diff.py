@@ -112,6 +112,16 @@ def match_bom(a: list[BomRow], b: list[BomRow]) -> tuple[list[tuple[BomRow, BomR
     return pairs, right, left  # matched, added, removed
 
 
+def _ocr_noise(ra: BomRow, rb: BomRow, va, vb) -> bool:
+    """On scans a stray speck often lands as a dot or dash inside a part number
+    (ST-M1.6x90 for ST-M16x90). If either side was read by OCR and the two only
+    differ in punctuation, don't report it as an engineering change."""
+    if "ocr" not in (ra.method or "") + (rb.method or ""):
+        return False
+    strip = lambda v: re.sub(r"[^A-Z0-9]", "", _n(v))
+    return strip(va) == strip(vb)
+
+
 def diff_bom(a: DocResult, b: DocResult) -> dict:
     pairs, added, removed = match_bom(a.bom, b.bom)
     changed = []
@@ -120,8 +130,11 @@ def diff_bom(a: DocResult, b: DocResult) -> dict:
         fields = []
         for f in BOM_FIELDS:
             va, vb = getattr(ra, f), getattr(rb, f)
-            if _n(va) != _n(vb):
-                fields.append({"field": f, "before": va, "after": vb})
+            if _n(va) == _n(vb):
+                continue
+            if f == "part_number" and _ocr_noise(ra, rb, va, vb):
+                continue
+            fields.append({"field": f, "before": va, "after": vb})
         if ra.item != rb.item:
             renumbered.append({"part_number": rb.part_number, "before": ra.item, "after": rb.item})
         if fields:
