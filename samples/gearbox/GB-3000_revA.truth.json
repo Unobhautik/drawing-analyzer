@@ -1,0 +1,137 @@
+{
+  "sheets": 1,
+  "title_block": {
+    "title": "GEARBOX ASSEMBLY 1:15",
+    "part_number": "GB-3000",
+    "revision": "A",
+    "material": "SEE BOM",
+    "scale": "1:2",
+    "units": "MM",
+    "drawn_by": "A. DESAI",
+    "date": "2026-09-30"
+  },
+  "bom": [
+    {
+      "item": "1",
+      "part_number": "GB-3001",
+      "description": "HOUSING",
+      "qty": 1,
+      "material": "EN-GJL-250",
+      "parent_item": null
+    },
+    {
+      "item": "2",
+      "part_number": "GB-3100",
+      "description": "INPUT SHAFT ASSY",
+      "qty": 1,
+      "material": "-",
+      "parent_item": null
+    },
+    {
+      "item": "2.1",
+      "part_number": "GB-3101",
+      "description": "INPUT SHAFT",
+      "qty": 1,
+      "material": "42CrMo4",
+      "parent_item": "2"
+    },
+    {
+      "item": "2.2",
+      "part_number": "6204-2RS",
+      "description": "BEARING",
+      "qty": 2,
+      "material": "STEEL",
+      "parent_item": "2"
+    },
+    {
+      "item": "2.3",
+      "part_number": "DIN471-20",
+      "description": "CIRCLIP",
+      "qty": 1,
+      "material": "SPRING STEEL",
+      "parent_item": "2"
+    },
+    {
+      "item": "3",
+      "part_number": "GB-3200",
+      "description": "OUTPUT SHAFT ASSY",
+      "qty": 1,
+      "material": "-",
+      "parent_item": null
+    },
+    {
+      "item": "3.1",
+      "part_number": "GB-3201",
+      "description": "OUTPUT SHAFT",
+      "qty": 1,
+      "material": "42CrMo4",
+      "parent_item": "3"
+    },
+    {
+      "item": "3.2",
+      "part_number": "6206-2RS",
+      "description": "BEARING",
+      "qty": 2,
+      "material": "STEEL",
+      "parent_item": "3"
+    },
+    {
+      "item": "4",
+      "part_number": "GB-3002",
+      "description": "COVER",
+      "qty": 1,
+      "material": "EN-GJL-250",
+      "parent_item": null
+    },
+    {
+      "item": "5",
+      "part_number": "ISO4762-M8x25",
+      "description": "SOCKET HEAD SCREW",
+      "qty": 8,
+      "material": "STEEL 8.8",
+      "parent_item": null
+    }
+  ],
+  "callouts": [
+    {
+      "text": "130",
+      "kind": "dimension",
+      "nominal": 130.0
+    },
+    {
+      "text": "110",
+      "kind": "dimension",
+      "nominal": 110.0
+    }
+  ],
+  "balloons": {
+    "1": [
+      60,
+      35
+    ],
+    "2": [
+      25,
+      65
+    ],
+    "2.2": [
+      57,
+      115
+    ],
+    "3": [
+      205,
+      105
+    ],
+    "3.2": [
+      146,
+      155
+    ],
+    "4": [
+      195,
+      60
+    ],
+    "5": [
+      160,
+      175
+    ]
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "bracket": {
+    "title_block": {
+      "revision": [
+        "A",
+        "B"
+      ],
+      "material": [
+        "AL 6061-T6",
+        "SS 304"
+      ],
+      "date": [
+        "2026-11-02",
+        "2026-12-01"
+      ]
+    },
+    "bom_changed": [
+      {
+        "part_number": "BR-1042-01",
+        "field": "material",
+        "before": "AL 6061-T6",
+        "after": "SS 304"
+      },
+      {
+        "part_number": "ISO4017-M6x20",
+        "field": "qty",
+        "before": 4,
+        "after": 6
+      },
+      {
+        "part_number": "ISO7089-6",
+        "field": "qty",
+        "before": 4,
+        "after": 6
+      }
+    ],
+    "bom_added": [],
+    "bom_removed": [],
+    "callouts_changed": [
+      [
+        "80 ±0.1",
+        "80 ±0.05"
+      ],
+      [
+        "4X Ø6.5 THRU",
+        "6X Ø6.5 THRU"
+      ]
+    ],
+    "geometry": [
+      {
+        "change": "added",
+        "bbox": [
+          66,
+          66,
+          74,
+          74
+        ]
+      },
+      {
+        "change": "added",
+        "bbox": [
+          66,
+          126,
+          74,
+          134
+        ]
+      },
+      {
+        "change": "moved",
+        "bbox": [
+          86,
+          86,
+          124,
+          114
+        ]
+      }
+    ]
+  },
+  "flange": {
+    "title_block": {
+      "revision": [
+        "A",
+        "B"
+      ],
+      "material": [
+        "ASTM A105",
+        "ASTM A350 LF2"
+      ],
+      "date": [
+        "2026-10-14",
+        "2026-12-03"
+      ]
+    },
+    "bom_changed": [
+      {
+        "part_number": "FL-2210-01",
+        "field": "material",
+        "before": "ASTM A105",
+        "after": "ASTM A350 LF2"
+      },
+      {
+        "part_number": "ST-M16x90",
+        "field": "qty",
+        "before": 6,
+        "after": 8
+      },
+      {
+        "part_number": "NT-M16",
+        "field": "qty",
+        "before": 12,
+        "after": 16
+      }
+    ],
+    "bom_added": [
+      "WS-M16"
+    ],
+    "bom_removed": [
+      "GK-4IN-150"
+    ],
+    "callouts_changed": [
+      [
+        "6X Ø18 THRU",
+        "8X Ø18 THRU"
+      ],
+      [
+        "Ø80 +0.03/-0.00",
+        "Ø80 +0.02/-0.00"
+      ]
+    ],
+    "geometry": [
+      {
+        "change": "added",
+        "bbox": [
+          60,
+          80,
+          160,
+          180
+        ]
+      }
+    ]
+  },
+  "gearbox": {
+    "title_block": {
+      "revision": [
+        "A",
+        "B"
+      ],
+      "date": [
+        "2026-09-30",
+        "2026-12-05"
+      ]
+    },
+    "bom_changed": [
+      {
+        "item": "2.2",
+        "field": "part_number",
+        "before": "6204-2RS",
+        "after": "6205-2RS"
+      },
+      {
+        "part_number": "ISO4762-M8x25",
+        "field": "qty",
+        "before": 8,
+        "after": 10
+      }
+    ],
+    "bom_added": [
+      "GB-3003"
+    ],
+    "bom_removed": [],
+    "callouts_changed": [],
+    "geometry": [
+      {
+        "change": "added",
+        "bbox": [
+          165,
+          68,
+          186,
+          166
+        ]
+      }
+    ]
+  },
+  "floorplan": {
+    "geometry": [
+      {
+        "change": "removed",
+        "bbox": [
+          249,
+          154,
+          276,
+          181
+        ],
+        "label": "single_door"
+      },
+      {
+        "change": "moved",
+        "bbox": [
+          270,
+          90,
+          340,
+          115
+        ],
+        "label": "table"
+      },
+      {
+        "change": "added",
+        "bbox": [
+          330,
+          200,
+          370,
+          215
+        ],
+        "label": "wardrobe"
+      }
+    ]
+  }
+}

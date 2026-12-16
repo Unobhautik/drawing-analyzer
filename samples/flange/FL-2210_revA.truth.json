@@ -1,0 +1,87 @@
+{
+  "sheets": 2,
+  "title_block": {
+    "title": "FLANGE, WELD NECK 4 IN",
+    "part_number": "FL-2210",
+    "revision": "A",
+    "material": "ASTM A105",
+    "scale": "1:2",
+    "units": "MM",
+    "drawn_by": "K. SHAH",
+    "date": "2026-10-14"
+  },
+  "bom": [
+    {
+      "item": "1",
+      "part_number": "FL-2210-01",
+      "description": "FLANGE BODY",
+      "qty": 1,
+      "material": "ASTM A105",
+      "parent_item": null
+    },
+    {
+      "item": "2",
+      "part_number": "GK-4IN-150",
+      "description": "GASKET, SPIRAL WOUND",
+      "qty": 1,
+      "material": "SS316/GRAPHITE",
+      "parent_item": null
+    },
+    {
+      "item": "3",
+      "part_number": "ST-M16x90",
+      "description": "STUD BOLT M16x90",
+      "qty": 6,
+      "material": "ASTM A193 B7",
+      "parent_item": null
+    },
+    {
+      "item": "4",
+      "part_number": "NT-M16",
+      "description": "HEX NUT M16",
+      "qty": 12,
+      "material": "ASTM A194 2H",
+      "parent_item": null
+    }
+  ],
+  "callouts": [
+    {
+      "text": "6X Ø18 THRU",
+      "kind": "hole",
+      "nominal": 18.0,
+      "count": 6
+    },
+    {
+      "text": "Ø80 +0.03/-0.00",
+      "kind": "dimension",
+      "nominal": 80.0,
+      "tol_plus": 0.03,
+      "tol_minus": 0.0
+    },
+    {
+      "text": "Ø220",
+      "kind": "dimension",
+      "nominal": 220.0
+    },
+    {
+      "text": "Ø168 PCD",
+      "kind": "dimension",
+      "nominal": 168.0
+    },
+    {
+      "text": "24",
+      "kind": "dimension",
+      "nominal": 24.0
+    },
+    {
+      "text": "50",
+      "kind": "dimension",
+      "nominal": 50.0
+    },
+    {
+      "text": "▱ 0.05",
+      "kind": "gdt",
+      "nominal": 0.05
+    }
+  ]
+}

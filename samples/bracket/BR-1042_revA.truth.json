@@ -1,0 +1,84 @@
+{
+  "sheets": 1,
+  "title_block": {
+    "title": "BRACKET, MOUNTING",
+    "part_number": "BR-1042",
+    "revision": "A",
+    "material": "AL 6061-T6",
+    "scale": "1:1",
+    "units": "MM",
+    "drawn_by": "R. MEHTA",
+    "date": "2026-11-02"
+  },
+  "bom": [
+    {
+      "item": "1",
+      "part_number": "BR-1042-01",
+      "description": "PLATE, BRACKET",
+      "qty": 1,
+      "material": "AL 6061-T6",
+      "parent_item": null
+    },
+    {
+      "item": "2",
+      "part_number": "ISO4017-M6x20",
+      "description": "HEX BOLT M6x20",
+      "qty": 4,
+      "material": "STEEL 8.8",
+      "parent_item": null
+    },
+    {
+      "item": "3",
+      "part_number": "ISO7089-6",
+      "description": "WASHER M6",
+      "qty": 4,
+      "material": "STEEL",
+      "parent_item": null
+    },
+    {
+      "item": "4",
+      "part_number": "ISO4032-M6",
+      "description": "HEX NUT M6",
+      "qty": 4,
+      "material": "STEEL 8",
+      "parent_item": null
+    }
+  ],
+  "callouts": [
+    {
+      "text": "120",
+      "kind": "dimension",
+      "nominal": 120.0
+    },
+    {
+      "text": "80 ±0.1",
+      "kind": "dimension",
+      "nominal": 80.0,
+      "tol_plus": 0.1,
+      "tol_minus": 0.1
+    },
+    {
+      "text": "4X Ø6.5 THRU",
+      "kind": "hole",
+      "nominal": 6.5,
+      "count": 4
+    },
+    {
+      "text": "Ø20 +0.02/-0.01",
+      "kind": "dimension",
+      "nominal": 20.0,
+      "tol_plus": 0.02,
+      "tol_minus": 0.01
+    },
+    {
+      "text": "6",
+      "kind": "dimension",
+      "nominal": 6.0
+    },
+    {
+      "text": "⊕ Ø0.1 A B",
+      "kind": "gdt",
+      "nominal": 0.1
+    }
+  ]
+}
