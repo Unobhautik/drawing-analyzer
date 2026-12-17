@@ -58,6 +58,8 @@ input {
 }
 .topbar a { color: #cbd5e1; }
 .topbar .brand { color: #fff; font-weight: 600; margin-right: 12px; }
+.topbar nav { display: flex; gap: 16px; }
+.topbar nav a:hover { color: #fff; }
 
 .page { padding: 20px; max-width: 1200px; margin: 0 auto; }
 .muted { color: var(--muted); }
