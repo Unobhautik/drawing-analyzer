@@ -10,14 +10,14 @@ from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from . import filestore
 from . import models as m
-from .config import CORS_ORIGINS, INLINE_JOBS, MAX_UPLOAD_MB, SAMPLES_DIR, TILE_DIR, UPLOAD_DIR
+from .config import CORS_ORIGINS, INLINE_JOBS, WEB_URL, MAX_UPLOAD_MB, SAMPLES_DIR, TILE_DIR, UPLOAD_DIR
 from .db import SessionLocal, get_session, init_db
 from .jobs import claim, enqueue, run_job
 from .pipeline.loaders import detect_type
@@ -62,6 +62,15 @@ ALLOWED = {".pdf", ".svg", ".dxf", ".png", ".jpg", ".jpeg", ".tif", ".tiff"}
 @app.get("/api/health")
 def health():
     return {"ok": True}
+
+
+@app.get("/", include_in_schema=False)
+def root():
+    # The API has no page of its own. When it runs as a separate host, send
+    # visitors to the web app instead of a bare 404.
+    if WEB_URL:
+        return RedirectResponse(WEB_URL)
+    return {"service": "drawing-analyzer api", "health": "/api/health", "docs": "/docs"}
 
 
 # ---------------------------------------------------------------------------

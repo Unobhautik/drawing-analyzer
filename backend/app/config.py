@@ -17,6 +17,7 @@ MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "200"))
 JOB_MAX_ATTEMPTS = int(os.getenv("JOB_MAX_ATTEMPTS", "3"))
 STALE_JOB_MINUTES = int(os.getenv("STALE_JOB_MINUTES", "15"))
 # no worker process (serverless hosting): run queued jobs from the polled read endpoints
+WEB_URL = os.getenv("WEB_URL", "").strip()
 INLINE_JOBS = os.getenv("INLINE_JOBS", "").lower() in ("1", "true", "yes")
 CORS_ORIGINS = [o for o in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",") if o]
 
