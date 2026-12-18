@@ -7,5 +7,13 @@
       "excludeFiles": "{frontend/**,scripts/**,deploy/**,**/tests/**,**/__pycache__/**,**/pymupdf/layout/**,**/pymupdf/mupdf-devel/**,**/networkx/**,**/*.c,**/*.pyx,**/*.pxd,**/*.h,**/*.hpp,**/*.cpp,**/*.pyi}"
     }
   },
-  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api/index"
+    }
+  ],
+  "regions": [
+    "iad1"
+  ]
 }

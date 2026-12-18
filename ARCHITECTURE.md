@@ -184,5 +184,11 @@ parts that would need to change, in the order I'd do them:
 6. **Batch imports.** For a dataset like FloorPlanCAD, a small script can enqueue thousands of files
    directly; the API is not on the hot path for processing.
 
+The hosted demo on Vercel shows the other end of this: no long running processes at all. The API is one
+serverless function, files sit in a Postgres table behind the same paths (`filestore.py`, a stand in for
+step 3), and the status calls the UI makes while polling each run one queued job (`INLINE_JOBS`). Because
+steps are checkpointed, a call that times out just leaves the job for the next one. It is slower per job
+than a real worker, but it proves the queue does not depend on any one process staying alive.
+
 What I would not do yet: a separate message broker. Postgres as the queue keeps job state, documents and
 results in one transaction, and it is far from its limits at this scale.

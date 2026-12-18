@@ -60,6 +60,33 @@ python -m app.worker                   # terminal 2
 cd ../frontend && npm install && npm run dev   # terminal 3
 ```
 
+## Live demo
+
+https://drawing-analyzer-bhautikprajapati.vercel.app
+
+The home page has buttons that load a sample Rev A/Rev B pair (bracket, gearbox, scanned flange, DXF bracket
+and the FloorPlanCAD sheet), so you can see a full analysis and diff without uploading anything.
+
+How it runs on Vercel:
+
+* **Web**: the Next.js app is its own Vercel project. It forwards `/api` and `/tiles` to the API project.
+* **API**: the FastAPI app runs as one Python function (`api/index.py`, `vercel.json`).
+* **Database**: a free Neon Postgres holds the data, the job queue and the files (uploads, page renders and
+  viewer tiles), because a function's disk does not outlive the request.
+* **Jobs**: there is no always on worker on Vercel. With `INLINE_JOBS=1` every status call the UI makes
+  while it polls runs the next queued job step. Steps are still checkpointed, so nothing is lost if a call
+  times out. Locally and in Docker the normal worker does this instead.
+
+Limits of the hosted copy: uploads go through Vercel's 4.5 MB request limit (the local setup takes 200 MB),
+the first request after a quiet spell takes a few seconds to start, and the LLM fallback is off unless you
+set `LLM_MODE=live` and a provider key in the API project's settings. The Vercel build uses the 1.x PyMuPDF
+and 4.x OpenCV packages (root `requirements.txt`) to stay under the 500 MB function size; the same tests pass
+on both sets.
+
+For a host that runs one container, the root `Dockerfile` builds the web app, API, worker and a private
+Postgres into a single image (`docker build -t drawing-analyzer . && docker run -p 3000:3000 drawing-analyzer`).
+Set `DATABASE_URL` to use a hosted database instead.
+
 ## Tests
 
 ```bash
@@ -208,5 +235,6 @@ scripts/             sample generator
 | Traceability back to sheet and region | Every title block field, parts list row (plus each cell) and callout stores `sheet` and `bbox`; LLM values store the prompt hash in `source_ref` |
 | Public dataset samples or self made Rev B files | `samples/floorplancad/` is a real FloorPlanCAD sheet with a made Rev B; the other pairs are generated |
 | Runnable locally: frontend, backend, database, pipeline | `docker compose up --build` |
+| Live deployment (optional) | Live demo section above: Vercel web and API projects with Neon Postgres |
 | ARCHITECTURE.md: resolution and cropping, coordinate mapping, diffing, limits, scaling | [ARCHITECTURE.md](ARCHITECTURE.md) sections 1 to 5 |
 | Sample test pack with an automated accuracy check | `samples/`, `tests/test_accuracy.py`, run in CI |
