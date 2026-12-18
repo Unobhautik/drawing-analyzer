@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 300,
+      "includeFiles": "{backend/app/**,samples/**}",
+      "excludeFiles": "{frontend/**,scripts/**,deploy/**,**/tests/**,**/__pycache__/**,**/pymupdf/layout/**,**/pymupdf/mupdf-devel/**,**/networkx/**,**/*.c,**/*.pyx,**/*.pxd,**/*.h,**/*.hpp,**/*.cpp,**/*.pyi}"
+    }
+  },
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
+}

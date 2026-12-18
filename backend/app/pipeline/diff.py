@@ -22,7 +22,10 @@ from dataclasses import dataclass
 import cv2
 import numpy as np
 from rapidfuzz import fuzz
-from scipy.spatial import cKDTree
+try:
+    from scipy.spatial import cKDTree
+except ImportError:  # the slimmed serverless build leaves scipy out
+    cKDTree = None
 
 from .types import BomRow, Callout, DocResult, Sheet, center, overlap
 
@@ -311,9 +314,20 @@ def _unmatched(src, dst, shift, tol):
             moved = np.array([(f[0] + dx, f[1] + dy, f[2] + dx, f[3] + dy) for f, _ in s])
         else:
             moved = np.array([(f[0] + dx, f[1] + dy, f[2]) for f, _ in s])
-        tree = cKDTree(np.array(d))
-        dist, _ = tree.query(moved, k=1)
+        dist = _nearest(np.array(d, dtype=float), moved)
         out += [(kind, f, b) for (f, b), dd in zip(s, dist) if dd > tol]
+    return out
+
+
+def _nearest(ref: np.ndarray, q: np.ndarray) -> np.ndarray:
+    """Distance from each row of q to its nearest row of ref."""
+    if cKDTree is not None:
+        return cKDTree(ref).query(q, k=1)[0]
+    out = np.empty(len(q))
+    step = max(1, 2_000_000 // max(len(ref), 1))  # keep the distance block small
+    for i in range(0, len(q), step):
+        block = q[i:i + step, None, :] - ref[None, :, :]
+        out[i:i + step] = np.sqrt((block * block).sum(-1).min(1))
     return out
 
 

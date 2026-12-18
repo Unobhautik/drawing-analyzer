@@ -1,0 +1,14 @@
+# Empty stand-in for opencv-python, used only by the Vercel build.
+# rapidocr asks for the full opencv-python, which needs libGL and doubles the
+# bundle; opencv-python-headless provides the same cv2 module without either.
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "opencv-python"
+version = "4.99.0"
+description = "Placeholder: cv2 comes from opencv-python-headless"
+
+[tool.setuptools]
+py-modules = []

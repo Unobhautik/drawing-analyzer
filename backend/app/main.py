@@ -11,15 +11,15 @@ from pathlib import Path
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from . import filestore
 from . import models as m
-from .config import CORS_ORIGINS, MAX_UPLOAD_MB, SAMPLES_DIR, TILE_DIR, UPLOAD_DIR
-from .db import get_session, init_db
-from .jobs import enqueue
+from .config import CORS_ORIGINS, INLINE_JOBS, MAX_UPLOAD_MB, SAMPLES_DIR, TILE_DIR, UPLOAD_DIR
+from .db import SessionLocal, get_session, init_db
+from .jobs import claim, enqueue, run_job
 from .pipeline.loaders import detect_type
 
 logging.basicConfig(level=logging.INFO)
@@ -33,7 +33,28 @@ async def lifespan(_app):
 
 app = FastAPI(title="Drawing Analyzer", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS, allow_methods=["*"], allow_headers=["*"])
-app.mount("/tiles", StaticFiles(directory=TILE_DIR), name="tiles")
+
+
+@app.get("/tiles/{path:path}")
+def tile(path: str):
+    """Deep zoom tiles. A route rather than StaticFiles so a tile can be pulled
+    from the shared file store when this instance has not seen it yet."""
+    f = (TILE_DIR / path).resolve()
+    if not f.is_relative_to(TILE_DIR) or not filestore.ensure(f) or not f.is_file():
+        raise HTTPException(404, "no such tile")
+    return FileResponse(f, headers={"Cache-Control": "public, max-age=86400"})
+
+
+def run_queued_job():
+    """With INLINE_JOBS=1 (serverless hosting, no worker process) the read
+    endpoints the UI polls each run one queued job before answering. SKIP
+    LOCKED in claim() keeps two polls from taking the same job."""
+    if not INLINE_JOBS:
+        return
+    with SessionLocal() as s:
+        job = claim(s)
+        if job is not None:
+            run_job(s, job)
 
 ALLOWED = {".pdf", ".svg", ".dxf", ".png", ".jpg", ".jpeg", ".tif", ".tiff"}
 
@@ -128,6 +149,7 @@ def upload(file: UploadFile = File(...), name: str | None = Form(None), s: Sessi
                 raise HTTPException(413, f"file is over {MAX_UPLOAD_MB} MB")
             h.update(chunk)
             out.write(chunk)
+    filestore.save(dest)
     doc = m.Document(name=name or Path(file.filename).stem, filename=Path(file.filename).name,
                      file_path=str(dest), file_type=detect_type(dest), sha256=h.hexdigest(), size_bytes=size)
     s.add(doc)
@@ -178,6 +200,7 @@ def load_sample(key: str, s: Session = Depends(get_session)):
         dest_dir.mkdir(parents=True)
         dest = dest_dir / src.name
         shutil.copyfile(src, dest)
+        filestore.save(dest)
         data = dest.read_bytes()
         doc = m.Document(name=src.stem, filename=src.name, file_path=str(dest), file_type=detect_type(dest),
                          sha256=hashlib.sha256(data).hexdigest(), size_bytes=len(data))
@@ -195,12 +218,14 @@ def load_sample(key: str, s: Session = Depends(get_session)):
 
 @app.get("/api/documents")
 def list_documents(s: Session = Depends(get_session)):
+    run_queued_job()
     docs = s.scalars(select(m.Document).order_by(m.Document.id.desc())).all()
     return [doc_out(d, latest_job(s, document_id=d.id)) for d in docs]
 
 
 @app.get("/api/documents/{doc_id}")
 def get_document(doc_id: int, s: Session = Depends(get_session)):
+    run_queued_job()
     d = get_doc(s, doc_id)
     out = doc_out(d, latest_job(s, document_id=d.id))
     out["sheets"] = [sheet_out(sh) for sh in d.sheets]
@@ -217,6 +242,7 @@ def get_document(doc_id: int, s: Session = Depends(get_session)):
 @app.get("/api/documents/{doc_id}/file")
 def get_file(doc_id: int, s: Session = Depends(get_session)):
     d = get_doc(s, doc_id)
+    filestore.ensure(d.file_path)
     return FileResponse(d.file_path, filename=d.filename)
 
 
@@ -427,11 +453,13 @@ def create_diff(body: DiffRequest, s: Session = Depends(get_session)):
 
 @app.get("/api/diffs")
 def list_diffs(s: Session = Depends(get_session)):
+    run_queued_job()
     return [diff_out(d, s, full=False) for d in s.scalars(select(m.DiffRun).order_by(m.DiffRun.id.desc()))]
 
 
 @app.get("/api/diffs/{diff_id}")
 def get_diff(diff_id: int, s: Session = Depends(get_session)):
+    run_queued_job()
     d = s.get(m.DiffRun, diff_id)
     if not d:
         raise HTTPException(404, "diff not found")

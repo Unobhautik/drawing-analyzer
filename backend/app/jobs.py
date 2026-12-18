@@ -21,6 +21,7 @@ from pathlib import Path
 from sqlalchemy import delete, select, text
 from sqlalchemy.orm import Session
 
+from . import filestore
 from . import models as m
 from .config import JOB_MAX_ATTEMPTS, STALE_JOB_MINUTES, TILE_DIR, WORK_DIR
 from .pipeline import analyze as an
@@ -125,6 +126,8 @@ def run_analyze(s: Session, job: m.Job, gateway: Gateway):
     s.commit()
     steps = _steps(s, job)
     work = WORK_DIR / str(doc.id)
+    filestore.ensure(doc.file_path)
+    filestore.ensure(work)  # earlier steps may have run on another machine
     work.mkdir(parents=True, exist_ok=True)
 
     if "load" not in steps:
@@ -132,6 +135,7 @@ def run_analyze(s: Session, job: m.Job, gateway: Gateway):
         for sh in sheets:
             an.save_sheet(sh, work / f"sheet_{sh.index}.raw.json")
         steps["load"] = {"sheets": len(sheets)}
+        filestore.save(work)
         _done_step(s, job, "load", steps["load"])
     n = steps["load"]["sheets"]
 
@@ -142,6 +146,7 @@ def run_analyze(s: Session, job: m.Job, gateway: Gateway):
             dzi, w, h = make_dzi(sh.image_path, TILE_DIR / str(doc.id), f"sheet_{i}")
             out.append({"dzi": str(dzi), "w": w, "h": h})
         steps["tiles"] = {"sheets": out}
+        filestore.save(TILE_DIR / str(doc.id))
         _done_step(s, job, "tiles", steps["tiles"])
 
     failed_sheets = []
@@ -152,6 +157,7 @@ def run_analyze(s: Session, job: m.Job, gateway: Gateway):
                 sh = an.read_sheet(work / f"sheet_{i}.raw.json")
                 an.prepare_sheet(sh)
                 an.save_sheet(sh, work / f"sheet_{i}.json")
+                filestore.save(work / f"sheet_{i}.json")
                 steps[prep] = {"words": len(sh.words), "tables": [t.kind for t in sh.tables]}
             except Exception as e:  # noqa: BLE001
                 if job.attempts < JOB_MAX_ATTEMPTS:
@@ -272,6 +278,8 @@ def run_diff(s: Session, job: m.Job):
         raise NotReady("documents", 5)
     d.status = "running"
     s.commit()
+    for doc in (a, b):
+        filestore.ensure(WORK_DIR / str(doc.id))
     result = diff_documents(doc_result_from_db(s, a), doc_result_from_db(s, b))
     d.result = result
     d.summary = result["summary"]
