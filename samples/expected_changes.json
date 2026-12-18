@@ -214,5 +214,40 @@
         "label": "wardrobe"
       }
     ]
+  },
+  "floorplancad": {
+    "source": "FloorPlanCAD test split, sheet 0001-0023 (CC BY-SA 4.0). Rev B made by scripts/make_floorplancad_revb.py",
+    "geometry": [
+      {
+        "change": "removed",
+        "bbox": [
+          37.6,
+          101.0,
+          60.7,
+          120.4
+        ],
+        "label": "dining table and chairs"
+      },
+      {
+        "change": "moved",
+        "bbox": [
+          42.2,
+          48.5,
+          61.0,
+          60.2
+        ],
+        "label": "armchair"
+      },
+      {
+        "change": "added",
+        "bbox": [
+          56.5,
+          66.7,
+          64.1,
+          73.0
+        ],
+        "label": "cabinet"
+      }
+    ]
   }
 }

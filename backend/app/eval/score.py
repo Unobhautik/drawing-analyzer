@@ -109,6 +109,7 @@ DIFF_CASES = [
     ("gearbox", "gearbox/GB-3000_revA.pdf", "gearbox/GB-3000_revB.pdf"),
     ("floorplan", "floorplan/plan01_revA.svg", "floorplan/plan01_revB.svg"),
     ("floorplan", "floorplan/plan01_revA.png", "floorplan/plan01_revB.png"),
+    ("floorplancad", "floorplancad/fpc_0001-0023_revA.png", "floorplancad/fpc_0001-0023_revB.png"),
 ]
 
 

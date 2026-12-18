@@ -95,7 +95,7 @@ python -m app.eval.score diff     # revision diff per pair
 | Parts list cell accuracy | 100% on vector files, 95% on the scans |
 | Callout recall | 100% except the Rev B scan, 86% (one Ø80 tolerance with a leader through it) |
 | Diff, metadata and parts list changes found | 100% on vector pairs, 90% on the scan pair |
-| Diff, changed areas found and typed correctly | 100% on all 6 pairs, floor plans included |
+| Diff, changed areas found and typed correctly | 100% on all 7 pairs, the real FloorPlanCAD sheet included |
 
 ## Sample test pack
 
@@ -109,9 +109,14 @@ changed between Rev A and Rev B.
 | `flange/` | Rev A and B as 2 sheet PDF and as 2 page scanned TIFF | Scan with blur, speckle and skew, item added and removed, renumbered list, hole count change |
 | `gearbox/` | Rev A and B assembly PDF | Nested parts list (2, 2.1, 2.2), balloons linked to items, a new gasket row and a changed bearing |
 | `floorplan/` | Rev A and B as SVG and PNG | FloorPlanCAD style plan: a removed door, a moved table, an added wardrobe |
+| `floorplancad/` | Rev A and B as PNG | A real sheet from FloorPlanCAD (test split, 0001-0023): dining set removed, armchair moved, cabinet added |
 
-The floor plan follows the FloorPlanCAD SVG layout (plain paths and lines, no text layer). DeepCAD and ABC
-are 3D datasets and this build is 2D only.
+`floorplancad/fpc_0001-0023_revA.png` is taken as is from the
+[FloorPlanCAD dataset](https://huggingface.co/datasets/Voxel51/FloorPlanCAD) (CC BY-SA 4.0). The dataset has
+single sheets only, so Rev B is made from it by `scripts/make_floorplancad_revb.py`, which also prints the
+boxes used in `expected_changes.json`. The `floorplan/` pair is a hand made plan in the same SVG layout
+(plain paths and lines, no text layer) so the vector diff has a floor plan too. DeepCAD and ABC are 3D
+datasets and this build is 2D only.
 
 ## API
 
@@ -201,7 +206,7 @@ scripts/             sample generator
 | Hybrid processing: code first, AI only where needed | Vector and DXF parsed natively, OCR for scans, LLM only on small crops when fields are missing (`analyze.refine_with_llm`) |
 | Async, checkpointed jobs resilient to throttling | Postgres queue with `SKIP LOCKED`, per step checkpoints in `job_step`, parking on rate limits, retries with backoff (`jobs.py`, `llm.py`) |
 | Traceability back to sheet and region | Every title block field, parts list row (plus each cell) and callout stores `sheet` and `bbox`; LLM values store the prompt hash in `source_ref` |
-| Public dataset samples or self made Rev B files | `samples/` with generated Rev A / Rev B pairs, floor plan in FloorPlanCAD style |
+| Public dataset samples or self made Rev B files | `samples/floorplancad/` is a real FloorPlanCAD sheet with a made Rev B; the other pairs are generated |
 | Runnable locally: frontend, backend, database, pipeline | `docker compose up --build` |
 | ARCHITECTURE.md: resolution and cropping, coordinate mapping, diffing, limits, scaling | [ARCHITECTURE.md](ARCHITECTURE.md) sections 1 to 5 |
 | Sample test pack with an automated accuracy check | `samples/`, `tests/test_accuracy.py`, run in CI |
