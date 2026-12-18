@@ -123,10 +123,10 @@ the same shape and size are paired into a **moved** region; overlapping removed 
 other half of the diff, and the title block and parts list areas are masked so a changed qty cell border
 does not show up as geometry.
 
-**Geometry, raster path.** Both images are resampled to 4 px per mm, aligned with ORB features and a
+**Geometry, raster path.** Both images are put on white (FloorPlanCAD PNGs have a transparent background) and resampled to 6 px per mm, aligned with ORB features and a
 partial affine fit (rotation, scale, shift: enough for a rescanned sheet), and binarised. The ink difference
 is computed with a 5 × 5 dilation tolerance so antialiasing and half pixel drift don't count. Table areas are
-masked, connected components under 6 mm² are dropped, and the rest are grouped into regions and labelled
+masked, connected components under 4 mm² of ink are dropped, and the rest are grouped into regions and labelled
 added, removed or moved the same way.
 
 Each region is stored with its box in millimetres and in each side's sheet units, so the diff page can draw
@@ -150,7 +150,8 @@ These are the places I know it breaks or gets weak, from testing on the samples 
   the clustering can merge nearby edits into one region or a moved door can show as removed plus added if
   its shape changed too. Regions are honest about location but not always about type.
 * **Large rasters.** An A0 at 400 dpi is about 250 MP. Tiling keeps OCR memory flat, but the raster diff
-  works on a resampled copy (4 px/mm), so changes smaller than about half a millimetre are not seen.
+  works on a resampled copy (6 px/mm), so changes smaller than about half a millimetre are not seen. Thin grey
+  furniture strokes are near that limit; at 4 px/mm a moved armchair on the FloorPlanCAD sheet was missed.
 * **Multi sheet assemblies.** Fields are merged across sheets with the first sheet winning. A drawing whose
   parts list continues over two sheets works; one where sheets disagree on a field only reports the first.
 * **No 3D.** DeepCAD and ABC are 3D model datasets. This project stays 2D, as agreed; a 3D diff would need

@@ -415,7 +415,7 @@ def _load_mm_image(sheet: Sheet, px_per_mm: float) -> np.ndarray:
     return img
 
 
-def diff_raster(sa: Sheet, sb: Sheet, px_per_mm=4.0, min_area_mm2=6.0) -> tuple[list[Region], tuple]:
+def diff_raster(sa: Sheet, sb: Sheet, px_per_mm=6.0, min_area_mm2=4.0) -> tuple[list[Region], tuple]:
     """Image diff for scans. Both pages are resampled to the same mm scale,
     B is aligned onto A with ORB features and a partial affine fit, then ink
     present in one and not the other is grouped into regions."""

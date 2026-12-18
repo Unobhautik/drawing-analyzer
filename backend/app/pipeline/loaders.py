@@ -242,13 +242,23 @@ def _font_file() -> str | None:
 # ---------------------------------------------------------------------------
 # Raster: keep full resolution, words come later from OCR
 # ---------------------------------------------------------------------------
+def _flatten(im: Image.Image) -> Image.Image:
+    """Put transparent pixels on white. FloorPlanCAD PNGs have a transparent
+    background, which turns black on a plain grayscale convert."""
+    if im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info):
+        rgba = im.convert("RGBA")
+        bg = Image.new("RGBA", rgba.size, (255, 255, 255, 255))
+        return Image.alpha_composite(bg, rgba)
+    return im
+
+
 def _load_raster(path: Path, work_dir: Path) -> list[Sheet]:
     im = Image.open(path)
     n = getattr(im, "n_frames", 1)
     sheets = []
     for i in range(n):
         im.seek(i)
-        frame = im.convert("L")
+        frame = _flatten(im).convert("L")
         dpi = im.info.get("dpi", (RENDER_DPI, RENDER_DPI))[0] or RENDER_DPI
         out = work_dir / f"sheet_{i}.png"
         frame.save(out)
