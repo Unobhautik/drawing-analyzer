@@ -12,3 +12,4 @@ frontend/out/
 .DS_Store
 next-env.d.ts
 *.tsbuildinfo
+*.egg-info/
