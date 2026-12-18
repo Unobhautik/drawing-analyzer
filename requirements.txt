@@ -15,4 +15,4 @@ rapidfuzz==3.14.7
 rapidocr-onnxruntime==1.2.3
 onnxruntime==1.29.0
 uvicorn==0.54.0
-./deploy/opencv-python-stub
+./deploy/opencv-python
