@@ -21,6 +21,13 @@ export default function Home() {
     refetchInterval: (q) => (q.state.data?.some((d) => isBusy(d.status)) ? 1500 : false),
   });
   const diffs = useQuery({ queryKey: ["diffs"], queryFn: api.diffs });
+  const samples = useQuery({ queryKey: ["samples"], queryFn: api.samples });
+
+  const tryPair = useMutation({
+    mutationFn: api.loadSample,
+    onSuccess: (d) => router.push(`/diffs/${d.id}`),
+    onError: (e: Error) => setError(e.message),
+  });
 
   const upload = useMutation({
     mutationFn: async (files: File[]) => {
@@ -70,6 +77,20 @@ export default function Home() {
         <strong>{upload.isPending ? "Uploading…" : "Drop drawings here or click to choose"}</strong>
         <span className="muted">PDF, SVG, DXF, PNG, JPG or TIFF (scans and multi page files are fine)</span>
       </div>
+      {!!samples.data?.length && (
+        <div className="samples">
+          <span className="muted">No files to hand? Try a sample pair (Rev A against Rev B):</span>
+          {samples.data.map((p) => (
+            <span key={p.key} className="sample">
+              <button className="secondary" disabled={tryPair.isPending} onClick={() => tryPair.mutate(p.key)}>
+                {p.label}
+              </button>
+              <a className="muted" href={`/api/samples/${p.key}/a`}>A</a>
+              <a className="muted" href={`/api/samples/${p.key}/b`}>B</a>
+            </span>
+          ))}
+        </div>
+      )}
       {error && <p className="error">{error}</p>}
 
       <section>
@@ -113,7 +134,7 @@ export default function Home() {
               </tr>
             ))}
             {docs.data?.length === 0 && (
-              <tr><td colSpan={7} className="muted">Nothing here yet. Try the files in the samples folder.</td></tr>
+              <tr><td colSpan={7} className="muted">Nothing here yet. Upload a drawing or try one of the sample pairs above.</td></tr>
             )}
           </tbody>
         </table>

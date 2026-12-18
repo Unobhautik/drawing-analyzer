@@ -192,7 +192,15 @@ export const api = {
   diffs: () => req<DiffRun[]>("/api/diffs"),
   diff: (id: number) => req<DiffRun>(`/api/diffs/${id}`),
   createDiff: (doc_a: number, doc_b: number) => req<DiffRun>("/api/diffs", json("POST", { doc_a, doc_b })),
+  samples: () => req<Sample[]>("/api/samples"),
+  loadSample: (key: string) => req<DiffRun>(`/api/samples/${key}`, { method: "POST" }),
 };
+
+export interface Sample {
+  key: string;
+  label: string;
+  files: string[];
+}
 
 export function currentUser(): string {
   if (typeof window === "undefined") return "anonymous";

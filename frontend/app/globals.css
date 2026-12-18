@@ -212,3 +212,7 @@ table.kv td { padding: 6px 4px; border-bottom: 1px solid var(--line); }
   .doc-body, .diff-body { grid-template-columns: 1fr; }
   .panel { height: auto; }
 }
+
+.samples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 12px 0 4px; }
+.samples .sample { display: inline-flex; align-items: center; gap: 6px; }
+.samples .sample a { font-size: 12px; }

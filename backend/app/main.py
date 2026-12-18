@@ -17,7 +17,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from . import models as m
-from .config import CORS_ORIGINS, MAX_UPLOAD_MB, TILE_DIR, UPLOAD_DIR
+from .config import CORS_ORIGINS, MAX_UPLOAD_MB, SAMPLES_DIR, TILE_DIR, UPLOAD_DIR
 from .db import get_session, init_db
 from .jobs import enqueue
 from .pipeline.loaders import detect_type
@@ -135,6 +135,62 @@ def upload(file: UploadFile = File(...), name: str | None = Form(None), s: Sessi
     job = enqueue(s, "analyze", document_id=doc.id)
     s.commit()
     return doc_out(doc, job)
+
+
+# ---------------------------------------------------------------------------
+# sample pairs, so a reviewer can try the app without hunting for files
+# ---------------------------------------------------------------------------
+SAMPLE_PAIRS = {
+    "bracket": ("Bracket, vector PDF", "bracket/BR-1042_revA.pdf", "bracket/BR-1042_revB.pdf"),
+    "bracket-dxf": ("Bracket, DXF", "bracket/BR-1042_revA.dxf", "bracket/BR-1042_revB.dxf"),
+    "gearbox": ("Gearbox assembly, 2 sheets", "gearbox/GB-3000_revA.pdf", "gearbox/GB-3000_revB.pdf"),
+    "flange-scan": ("Flange, scanned TIFF", "flange/FL-2210_revA_scan.tif", "flange/FL-2210_revB_scan.tif"),
+    "floorplancad": ("FloorPlanCAD sheet, PNG", "floorplancad/fpc_0001-0023_revA.png",
+                     "floorplancad/fpc_0001-0023_revB.png"),
+}
+
+
+@app.get("/api/samples")
+def list_samples():
+    return [{"key": k, "label": label, "files": [Path(a).name, Path(b).name]}
+            for k, (label, a, b) in SAMPLE_PAIRS.items() if (SAMPLES_DIR / a).exists()]
+
+
+@app.get("/api/samples/{key}/{which}")
+def sample_file(key: str, which: str):
+    pair = SAMPLE_PAIRS.get(key)
+    if not pair or which not in ("a", "b"):
+        raise HTTPException(404, "no such sample")
+    path = SAMPLES_DIR / pair[1 if which == "a" else 2]
+    return FileResponse(path, filename=path.name)
+
+
+@app.post("/api/samples/{key}", status_code=201)
+def load_sample(key: str, s: Session = Depends(get_session)):
+    """Upload both revisions of a sample pair and queue the comparison."""
+    pair = SAMPLE_PAIRS.get(key)
+    if not pair or not (SAMPLES_DIR / pair[1]).exists():
+        raise HTTPException(404, "no such sample")
+    docs = []
+    for rel in pair[1:]:
+        src = SAMPLES_DIR / rel
+        dest_dir = UPLOAD_DIR / datetime.now().strftime("%Y%m%d%H%M%S%f")
+        dest_dir.mkdir(parents=True)
+        dest = dest_dir / src.name
+        shutil.copyfile(src, dest)
+        data = dest.read_bytes()
+        doc = m.Document(name=src.stem, filename=src.name, file_path=str(dest), file_type=detect_type(dest),
+                         sha256=hashlib.sha256(data).hexdigest(), size_bytes=len(data))
+        s.add(doc)
+        s.flush()
+        enqueue(s, "analyze", document_id=doc.id)
+        docs.append(doc)
+    d = m.DiffRun(doc_a_id=docs[0].id, doc_b_id=docs[1].id)
+    s.add(d)
+    s.flush()
+    enqueue(s, "diff", diff_id=d.id)
+    s.commit()
+    return diff_out(d, s, full=False)
 
 
 @app.get("/api/documents")
